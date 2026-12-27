@@ -1,3 +1,21 @@
+
+
+
+
+PRAVEEN S
+
+Link Real Manifest and Service Worker
+
+
+
+Code
+
+Preview
+
+Export
+
+
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,7 +25,982 @@
   <meta name="theme-color" content="#0f2942" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link id="pwa-manifest-link" rel="manifest" />
+  <link rel="manifest" href="./manifest.json" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --college-bg: url('https://www.kasc.ac.in/assets/banners/HP_KASC_DAY1_DRONE(15).png');
+    }
+    body { font-family: 'Inter', sans-serif; background-color: #f0f4f8; }
+    #login-view {
+      background-color: #0a1628;
+      background-image: linear-gradient(rgba(10, 22, 40, 0.72), rgba(16, 33, 56, 0.80)), var(--college-bg);
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+    .fade-in { animation: fadeIn 0.25s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 3px; }
+  </style>
+</head>
+<body class="text-slate-800 antialiased">
+​
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm"></div>
+​
+  <div id="modal-overlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+    <div id="modal-box" class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 fade-in">
+      <div class="flex items-center justify-between border-b pb-3 mb-4">
+        <h3 id="modal-title" class="text-lg font-bold text-slate-900">Modal Title</h3>
+        <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 transition">
+          <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+​
+  <div id="login-view" class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl overflow-hidden fade-in">
+      <div class="bg-[#0f2942] text-white px-6 py-6 text-center">
+        <div class="w-14 h-14 mx-auto mb-3 rounded-full bg-white/10 border border-white/25 flex items-center justify-center text-2xl">
+          <i class="fa-solid fa-graduation-cap text-sky-300"></i>
+        </div>
+        <p class="text-xs font-semibold uppercase tracking-widest text-sky-300">Department of Commerce</p>
+        <h1 class="text-lg font-extrabold leading-snug mt-1">Kongu Arts and Science College</h1>
+        <p class="text-[11px] text-slate-300">(Autonomous), Erode &bull; Leave Application Portal</p>
+      </div>
+​
+      <div class="p-6">
+        <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl mb-5">
+          <button type="button" onclick="switchLoginRole('student')" id="role-tab-student"
+            class="role-tab py-2 text-xs font-semibold rounded-lg transition bg-[#0f2942] text-white shadow">
+            <i class="fa-solid fa-user-graduate mr-1"></i> Student
+          </button>
+          <button type="button" onclick="switchLoginRole('faculty')" id="role-tab-faculty"
+            class="role-tab py-2 text-xs font-semibold rounded-lg transition text-slate-600 hover:text-slate-900">
+            <i class="fa-solid fa-chalkboard-user mr-1"></i> Faculty
+          </button>
+          <button type="button" onclick="switchLoginRole('admin')" id="role-tab-admin"
+            class="role-tab py-2 text-xs font-semibold rounded-lg transition text-slate-600 hover:text-slate-900">
+            <i class="fa-solid fa-shield-halved mr-1"></i> Admin
+          </button>
+        </div>
+​
+        <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+          <div>
+            <label id="login-id-label" class="block text-xs font-semibold text-slate-700 mb-1">Register Number</label>
+            <input id="login-id" type="text" required placeholder="e.g. 261234"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none" />
+          </div>
+          <div>
+            <label id="login-pw-label" class="block text-xs font-semibold text-slate-700 mb-1">Date of Birth (DDMMYYYY)</label>
+            <input id="login-password" type="password" required placeholder="e.g. 15082007"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none" />
+          </div>
+​
+          <button id="login-btn" type="submit"
+            class="w-full py-2.5 bg-[#0f2942] hover:bg-[#183b5d] text-white font-semibold rounded-xl text-sm shadow-md transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-right-to-bracket"></i> Sign In
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+​
+  <div id="app-view" class="hidden min-h-screen flex bg-slate-100">
+    <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden"></div>
+​
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 bg-[#0f2942] text-white flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 shadow-xl">
+      <div class="p-5 border-b border-white/10">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-sky-500/20 border border-sky-400/30 flex items-center justify-center">
+            <i class="fa-solid fa-graduation-cap text-sky-300 text-lg"></i>
+          </div>
+          <div class="min-w-0">
+            <p class="text-[10px] uppercase tracking-wider text-sky-300 font-semibold truncate">Dept. of Commerce</p>
+            <h2 class="text-sm font-bold leading-tight truncate">KASC (Autonomous)</h2>
+          </div>
+        </div>
+      </div>
+​
+      <nav id="sidebar-nav" class="flex-1 p-3 space-y-1 overflow-y-auto"></nav>
+​
+      <div class="p-4 border-t border-white/10">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="w-9 h-9 rounded-full bg-sky-500/30 flex items-center justify-center text-sm font-bold">
+            <i class="fa-solid fa-user"></i>
+          </div>
+          <div class="min-w-0">
+            <p id="user-display-name" class="text-xs font-semibold truncate">User</p>
+            <p id="user-display-role" class="text-[10px] text-sky-300 uppercase tracking-wide">Role</p>
+          </div>
+        </div>
+        <button onclick="logout()" class="w-full py-2 text-xs font-semibold bg-white/10 hover:bg-rose-600 rounded-lg transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-right-from-bracket"></i> Logout
+        </button>
+      </div>
+    </aside>
+​
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="bg-white border-b border-slate-200 px-4 lg:px-6 py-3 flex items-center justify-between sticky top-0 z-20">
+        <div class="flex items-center gap-3">
+          <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100">
+            <i class="fa-solid fa-bars text-lg"></i>
+          </button>
+          <div>
+            <h1 id="page-title" class="text-base lg:text-lg font-bold text-slate-900">Dashboard</h1>
+            <p class="text-[11px] text-slate-500 hidden sm:block">Department of Commerce &bull; Kongu Arts and Science College (Autonomous), Erode</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="install-pwa-btn" onclick="installPWA()" class="hidden px-3 py-1.5 bg-[#0f2942] hover:bg-[#183b5d] text-white rounded-lg text-xs font-semibold items-center gap-1.5">
+            <i class="fa-solid fa-download"></i> Install App
+          </button>
+          <span id="sync-badge" class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Connected
+          </span>
+        </div>
+      </header>
+​
+      <main id="main-content" class="flex-1 p-4 lg:p-6 overflow-y-auto fade-in"></main>
+    </div>
+  </div>
+​
+  <script>
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxpUd6uj9okFo9uPl7bLJQaZqeSbch3TWJS6K--z1WNDHXt7Rud-WzhJ_kWc3NpvM9w/exec";
+​
+    let deferredInstallPrompt = null;
+    (function initPWA() {
+      try {
+        if ("serviceWorker" in navigator) {
+          navigator.serviceWorker.register("./sw.js").catch(() => {});
+        }
+      } catch (err) {
+        console.warn("PWA init skipped:", err);
+      }
+    })();
+​
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById("install-pwa-btn");
+      if (btn) {
+        btn.classList.remove("hidden");
+        btn.classList.add("inline-flex");
+      }
+    });
+​
+    async function installPWA() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      const btn = document.getElementById("install-pwa-btn");
+      if (btn) btn.classList.add("hidden");
+    }
+​
+    let currentRole = "student";
+    let currentUser = null;
+    let activeTab = "dashboard";
+​
+    const db = {
+      classes: [
+        { ClassID: "CLS001", ClassName: "II B.Com - A", Department: "Commerce", Programme: "B.Com", Year: "II", Section: "A", ClassInchargeEmail: "karthik@college.edu", AccountStatus: "Active" }
+      ],
+      faculty: [
+        { FacultyID: "FAC001", Name: "Dr. Karthik R", Email: "karthik@college.edu", Designation: "Assistant Professor", AssignedClasses: "CLS001", Role: "Class Incharge", AccountStatus: "Active" }
+      ],
+      students: [
+        { RegisterNumber: "261234", StudentName: "Priya S", DateOfBirth: "15082007", ClassID: "CLS001", ClassName: "II B.Com - A", Department: "Commerce", Programme: "B.Com", Year: "II", Section: "A", AccountStatus: "Active" }
+      ],
+      leaves: [
+        { ApplicationID: "LV1001", RegisterNumber: "261234", StudentName: "Priya S", ClassID: "CLS001", ClassName: "II B.Com - A", LeaveType: "Medical Leave", FromDate: "2026-12-28", ToDate: "2026-12-29", TotalDays: "2", Reason: "Fever and doctor consultation", ParentContact: "9876543210", SubmissionDate: "2026-12-27", Status: "Pending", ApprovedBy: "", ApprovalDate: "", FacultyRemarks: "" }
+      ]
+    };
+​
+    function showToast(msg, type = "success") {
+      const container = document.getElementById("toast-container");
+      const color = type === "error" ? "bg-rose-600" : type === "info" ? "bg-sky-600" : "bg-emerald-600";
+      const icon = type === "error" ? "fa-circle-exclamation" : type === "info" ? "fa-circle-info" : "fa-circle-check";
+      const el = document.createElement("div");
+      el.className = `${color} text-white px-4 py-3 rounded-xl shadow-lg text-xs font-medium flex items-center gap-2 fade-in`;
+      el.innerHTML = `<i class="fa-solid ${icon}"></i><span>${msg}</span>`;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    }
+​
+    function openModal(title, html) {
+      document.getElementById("modal-title").textContent = title;
+      document.getElementById("modal-body").innerHTML = html;
+      const overlay = document.getElementById("modal-overlay");
+      overlay.classList.remove("hidden");
+      overlay.classList.add("flex");
+    }
+​
+    function closeModal() {
+      const overlay = document.getElementById("modal-overlay");
+      overlay.classList.add("hidden");
+      overlay.classList.remove("flex");
+    }
+​
+    function toggleSidebar(open) {
+      const sb = document.getElementById("sidebar");
+      const bd = document.getElementById("sidebar-backdrop");
+      if (open) {
+        sb.classList.remove("-translate-x-full");
+        bd.classList.remove("hidden");
+      } else {
+        sb.classList.add("-translate-x-full");
+        bd.classList.add("hidden");
+      }
+    }
+​
+    function statusBadge(status) {
+      const map = {
+        Pending: "bg-amber-100 text-amber-800 border-amber-200",
+        Approved: "bg-emerald-100 text-emerald-800 border-emerald-200",
+        Rejected: "bg-rose-100 text-rose-800 border-rose-200",
+        Active: "bg-emerald-100 text-emerald-800 border-emerald-200",
+        Inactive: "bg-slate-200 text-slate-600 border-slate-300"
+      };
+      const cls = map[status] || "bg-slate-100 text-slate-700 border-slate-200";
+      return `<span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${cls}">${status}</span>`;
+    }
+​
+    async function callAPI(payload) {
+      if (!GAS_WEB_APP_URL) return null;
+      try {
+        const res = await fetch(GAS_WEB_APP_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        return await res.json();
+      } catch (err) {
+        console.warn("API offline, using local fallback:", err);
+        return null;
+      }
+    }
+​
+    async function syncDashboardData() {
+      const res = await callAPI({ action: "getDashboardData" });
+      if (res && res.success) {
+        if (res.classes && res.classes.length) db.classes = res.classes;
+        if (res.faculty && res.faculty.length) db.faculty = res.faculty;
+        if (res.students && res.students.length) db.students = res.students;
+        if (res.leaves && res.leaves.length) db.leaves = res.leaves;
+      }
+    }
+​
+    function switchLoginRole(role) {
+      currentRole = role;
+      ["student", "faculty", "admin"].forEach(r => {
+        const btn = document.getElementById(`role-tab-${r}`);
+        if (r === role) {
+          btn.className = "role-tab py-2 text-xs font-semibold rounded-lg transition bg-[#0f2942] text-white shadow";
+        } else {
+          btn.className = "role-tab py-2 text-xs font-semibold rounded-lg transition text-slate-600 hover:text-slate-900";
+        }
+      });
+​
+      const idLabel = document.getElementById("login-id-label");
+      const pwLabel = document.getElementById("login-pw-label");
+      const idInput = document.getElementById("login-id");
+      const pwInput = document.getElementById("login-password");
+​
+      if (role === "student") {
+        idLabel.textContent = "Register Number";
+        idInput.placeholder = "e.g. 261234";
+        pwLabel.textContent = "Date of Birth (DDMMYYYY)";
+        pwInput.placeholder = "e.g. 15082007";
+      } else if (role === "faculty") {
+        idLabel.textContent = "Faculty Email ID";
+        idInput.placeholder = "e.g. karthik@college.edu";
+        pwLabel.textContent = "Password";
+        pwInput.placeholder = "Enter your password";
+      } else {
+        idLabel.textContent = "Admin Email ID";
+        idInput.placeholder = "e.g. admin@college.edu";
+        pwLabel.textContent = "Password";
+        pwInput.placeholder = "Enter admin password";
+      }
+    }
+​
+    async function handleLogin(e) {
+      e.preventDefault();
+      const id = document.getElementById("login-id").value.trim();
+      const password = document.getElementById("login-password").value.trim();
+      const btn = document.getElementById("login-btn");
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Signing in...`;
+​
+      const apiRes = await callAPI({ action: "login", role: currentRole, id, password });
+      if (apiRes && apiRes.success) {
+        currentUser = { ...apiRes.user, role: currentRole };
+      } else {
+        if (currentRole === "admin" && id.toLowerCase() === "admin@college.edu" && password === "admin123") {
+          currentUser = { Name: "Department Admin", Email: "admin@college.edu", role: "admin" };
+        } else if (currentRole === "faculty") {
+          const fac = db.faculty.find(f => f.Email.toLowerCase() === id.toLowerCase() && f.AccountStatus === "Active");
+          if (fac && (password === "faculty123" || password === fac.Password)) {
+            currentUser = { ...fac, role: "faculty" };
+          }
+        } else if (currentRole === "student") {
+          const stu = db.students.find(s => s.RegisterNumber === id && s.DateOfBirth === password && s.AccountStatus === "Active");
+          if (stu) currentUser = { ...stu, Name: stu.StudentName, role: "student" };
+        }
+      }
+​
+      btn.disabled = false;
+      btn.innerHTML = `<i class="fa-solid fa-right-to-bracket"></i> Sign In`;
+​
+      if (!currentUser) {
+        showToast("Invalid credentials. Please try again.", "error");
+        return;
+      }
+​
+      await syncDashboardData();
+      document.getElementById("login-view").classList.add("hidden");
+      document.getElementById("app-view").classList.remove("hidden");
+      document.getElementById("user-display-name").textContent = currentUser.Name || currentUser.StudentName || currentUser.Email;
+      document.getElementById("user-display-role").textContent = currentUser.role;
+      buildSidebar();
+      navigateTo("dashboard");
+      showToast(`Welcome back, ${currentUser.Name || currentUser.StudentName || "User"}!`);
+    }
+​
+    function logout() {
+      currentUser = null;
+      document.getElementById("app-view").classList.add("hidden");
+      document.getElementById("login-view").classList.remove("hidden");
+      document.getElementById("login-form").reset();
+      showToast("Logged out successfully.", "info");
+    }
+​
+    function buildSidebar() {
+      const nav = document.getElementById("sidebar-nav");
+      let items = [];
+      if (currentUser.role === "admin") {
+        items = [
+          { id: "dashboard", label: "Dashboard", icon: "fa-chart-pie" },
+          { id: "classes", label: "Classes", icon: "fa-building-columns" },
+          { id: "faculty", label: "Faculty", icon: "fa-chalkboard-user" },
+          { id: "students", label: "Students", icon: "fa-user-graduate" },
+          { id: "leaves", label: "All Leaves", icon: "fa-file-lines" },
+          { id: "settings", label: "Admin Settings", icon: "fa-gear" }
+        ];
+      } else if (currentUser.role === "faculty") {
+        items = [
+          { id: "dashboard", label: "Dashboard", icon: "fa-chart-pie" },
+          { id: "approvals", label: "Pending Approvals", icon: "fa-clock" },
+          { id: "leaves", label: "Leave History", icon: "fa-file-lines" }
+        ];
+      } else {
+        items = [
+          { id: "dashboard", label: "Dashboard", icon: "fa-chart-pie" },
+          { id: "apply", label: "Apply for Leave", icon: "fa-paper-plane" },
+          { id: "myleaves", label: "My Applications", icon: "fa-file-lines" }
+        ];
+      }
+​
+      nav.innerHTML = items.map(it => `
+        <button onclick="navigateTo('${it.id}')" id="nav-${it.id}"
+          class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-slate-300 hover:bg-white/10 hover:text-white">
+          <i class="fa-solid ${it.icon} w-5 text-center"></i>
+          <span>${it.label}</span>
+        </button>
+      `).join("");
+    }
+​
+    function navigateTo(tab) {
+      activeTab = tab;
+      toggleSidebar(false);
+      document.querySelectorAll("#sidebar-nav button").forEach(b => {
+        b.className = "w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-slate-300 hover:bg-white/10 hover:text-white";
+      });
+      const activeBtn = document.getElementById(`nav-${tab}`);
+      if (activeBtn) {
+        activeBtn.className = "w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition bg-sky-600 text-white shadow";
+      }
+​
+      const titles = {
+        dashboard: "Dashboard",
+        classes: "Class Management",
+        faculty: "Faculty Management",
+        students: "Student Management",
+        leaves: "Leave Applications",
+        approvals: "Pending Approvals",
+        apply: "Apply for Leave",
+        myleaves: "My Leave Applications",
+        settings: "Admin Account Settings"
+      };
+      document.getElementById("page-title").textContent = titles[tab] || "Dashboard";
+​
+      const main = document.getElementById("main-content");
+      if (tab === "dashboard") main.innerHTML = renderDashboard();
+      else if (tab === "classes") main.innerHTML = renderClasses();
+      else if (tab === "faculty") main.innerHTML = renderFaculty();
+      else if (tab === "students") main.innerHTML = renderStudents();
+      else if (tab === "leaves") main.innerHTML = renderLeaves();
+      else if (tab === "approvals") main.innerHTML = renderApprovals();
+      else if (tab === "apply") main.innerHTML = renderApplyForm();
+      else if (tab === "myleaves") main.innerHTML = renderMyLeaves();
+      else if (tab === "settings") main.innerHTML = renderAdminSettings();
+    }
+​
+    function statCard(label, value, icon, color) {
+      return `
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-500">${label}</p>
+            <p class="text-2xl font-extrabold text-slate-900 mt-1">${value}</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl ${color} flex items-center justify-center text-lg">
+            <i class="fa-solid ${icon}"></i>
+          </div>
+        </div>
+      `;
+    }
+​
+    function renderDashboard() {
+      let relevantLeaves = db.leaves;
+      if (currentUser.role === "student") {
+        relevantLeaves = db.leaves.filter(l => l.RegisterNumber === currentUser.RegisterNumber);
+      } else if (currentUser.role === "faculty") {
+        const myClasses = db.classes.filter(c => c.ClassInchargeEmail.toLowerCase() === currentUser.Email.toLowerCase()).map(c => c.ClassID);
+        relevantLeaves = db.leaves.filter(l => myClasses.includes(l.ClassID));
+      }
+​
+      const pending = relevantLeaves.filter(l => l.Status === "Pending").length;
+      const approved = relevantLeaves.filter(l => l.Status === "Approved").length;
+      const rejected = relevantLeaves.filter(l => l.Status === "Rejected").length;
+​
+      let cards = "";
+      if (currentUser.role === "admin") {
+        cards = `
+          ${statCard("Total Students", db.students.length, "fa-user-graduate", "bg-sky-100 text-sky-700")}
+          ${statCard("Total Faculty", db.faculty.length, "fa-chalkboard-user", "bg-indigo-100 text-indigo-700")}
+          ${statCard("Total Classes", db.classes.length, "fa-building-columns", "bg-slate-100 text-slate-700")}
+          ${statCard("Pending Leaves", pending, "fa-clock", "bg-amber-100 text-amber-700")}
+        `;
+      } else {
+        cards = `
+          ${statCard("Total Applications", relevantLeaves.length, "fa-file-lines", "bg-sky-100 text-sky-700")}
+          ${statCard("Pending", pending, "fa-clock", "bg-amber-100 text-amber-700")}
+          ${statCard("Approved", approved, "fa-circle-check", "bg-emerald-100 text-emerald-700")}
+          ${statCard("Rejected", rejected, "fa-circle-xmark", "bg-rose-100 text-rose-700")}
+        `;
+      }
+​
+      return `
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">${cards}</div>
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-sm font-bold text-slate-900">Recent Leave Applications</h2>
+            ${currentUser.role === "student" ? `<button onclick="navigateTo('apply')" class="px-3 py-1.5 bg-[#0f2942] text-white rounded-lg text-xs font-semibold hover:bg-[#183b5d]">+ Apply Leave</button>` : ""}
+          </div>
+          ${buildLeaveTable(relevantLeaves.slice(0, 6), currentUser.role === "faculty")}
+        </div>
+      `;
+    }
+​
+    function buildLeaveTable(rows, showActions = false) {
+      if (!rows.length) return `<p class="text-sm text-slate-500 py-6 text-center">No leave applications found.</p>`;
+      return `
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-500 uppercase tracking-wider">
+                <th class="py-2.5 pr-3">ID</th>
+                <th class="py-2.5 pr-3">Student</th>
+                <th class="py-2.5 pr-3">Class</th>
+                <th class="py-2.5 pr-3">Type</th>
+                <th class="py-2.5 pr-3">Dates</th>
+                <th class="py-2.5 pr-3">Status</th>
+                ${showActions ? `<th class="py-2.5">Action</th>` : `<th class="py-2.5">Remarks</th>`}
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              ${rows.map(l => `
+                <tr class="hover:bg-slate-50">
+                  <td class="py-3 pr-3 font-semibold text-slate-800">${l.ApplicationID}</td>
+                  <td class="py-3 pr-3"><div class="font-semibold">${l.StudentName}</div><div class="text-[10px] text-slate-500">${l.RegisterNumber}</div></td>
+                  <td class="py-3 pr-3">${l.ClassName}</td>
+                  <td class="py-3 pr-3">${l.LeaveType}</td>
+                  <td class="py-3 pr-3">${l.FromDate} to ${l.ToDate} <span class="text-slate-400">(${l.TotalDays}d)</span></td>
+                  <td class="py-3 pr-3">${statusBadge(l.Status)}</td>
+                  ${showActions
+                    ? `<td class="py-3 flex gap-1.5">
+                        ${l.Status === "Pending" ? `
+                          <button onclick="processApproval('${l.ApplicationID}', 'Approved')" class="px-2.5 py-1 bg-emerald-600 text-white rounded-lg text-[11px] font-semibold hover:bg-emerald-700">Approve</button>
+                          <button onclick="openRejectModal('${l.ApplicationID}')" class="px-2.5 py-1 bg-rose-600 text-white rounded-lg text-[11px] font-semibold hover:bg-rose-700">Reject</button>
+                        ` : `<span class="text-slate-400 text-[11px]">${l.FacultyRemarks || "Done"}</span>`}
+                      </td>`
+                    : `<td class="py-3 text-slate-500">${l.FacultyRemarks || "—"}</td>`
+                  }
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+​
+    function renderClasses() {
+      return `
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-sm font-bold text-slate-900">Department Classes</h2>
+            <button onclick="openAddClassModal()" class="px-3.5 py-2 bg-[#0f2942] text-white rounded-xl text-xs font-semibold hover:bg-[#183b5d]">+ Add Class</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead><tr class="border-b border-slate-200 text-slate-500 uppercase">
+                <th class="py-2.5 pr-3">Class ID</th><th class="py-2.5 pr-3">Class Name</th><th class="py-2.5 pr-3">Year / Sec</th><th class="py-2.5 pr-3">Incharge Email</th><th class="py-2.5">Status</th>
+              </tr></thead>
+              <tbody class="divide-y divide-slate-100">
+                ${db.classes.map(c => `
+                  <tr class="hover:bg-slate-50">
+                    <td class="py-3 pr-3 font-semibold">${c.ClassID}</td>
+                    <td class="py-3 pr-3 font-semibold text-slate-900">${c.ClassName}</td>
+                    <td class="py-3 pr-3">${c.Year} - ${c.Section}</td>
+                    <td class="py-3 pr-3">${c.ClassInchargeEmail || "Unassigned"}</td>
+                    <td class="py-3">${statusBadge(c.AccountStatus)}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+​
+    function openAddClassModal() {
+      openModal("Add New Class", `
+        <form onsubmit="submitNewClass(event)" class="space-y-3 text-xs">
+          <div><label class="block font-semibold mb-1">Class Name</label><input id="cls-name" required placeholder="e.g. III B.Com - A" class="w-full px-3 py-2 border rounded-lg" /></div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block font-semibold mb-1">Year</label><select id="cls-year" class="w-full px-3 py-2 border rounded-lg"><option>I</option><option>II</option><option>III</option></select></div>
+            <div><label class="block font-semibold mb-1">Section</label><input id="cls-sec" required value="A" class="w-full px-3 py-2 border rounded-lg" /></div>
+          </div>
+          <div><label class="block font-semibold mb-1">Class Incharge Email</label><input id="cls-incharge" type="email" placeholder="faculty@college.edu" class="w-full px-3 py-2 border rounded-lg" /></div>
+          <button type="submit" class="w-full py-2.5 bg-[#0f2942] text-white font-semibold rounded-xl">Save Class</button>
+        </form>
+      `);
+    }
+​
+    async function submitNewClass(e) {
+      e.preventDefault();
+      const data = {
+        ClassName: document.getElementById("cls-name").value.trim(),
+        Department: "Commerce",
+        Programme: "B.Com",
+        Year: document.getElementById("cls-year").value,
+        Section: document.getElementById("cls-sec").value.trim(),
+        ClassInchargeEmail: document.getElementById("cls-incharge").value.trim()
+      };
+      const res = await callAPI({ action: "addClass", data });
+      const classId = (res && res.classId) || ("CLS" + String(db.classes.length + 1).padStart(3, "0"));
+      db.classes.push({ ClassID: classId, ...data, AccountStatus: "Active" });
+      closeModal();
+      navigateTo("classes");
+      showToast("Class added successfully!");
+    }
+​
+    function renderFaculty() {
+      return `
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-sm font-bold text-slate-900">Faculty Management</h2>
+            <button onclick="openAddFacultyModal()" class="px-3.5 py-2 bg-[#0f2942] text-white rounded-xl text-xs font-semibold hover:bg-[#183b5d]">+ Add Faculty</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead><tr class="border-b border-slate-200 text-slate-500 uppercase">
+                <th class="py-2.5 pr-3">ID</th><th class="py-2.5 pr-3">Name</th><th class="py-2.5 pr-3">Email</th><th class="py-2.5 pr-3">Role</th><th class="py-2.5 pr-3">Status</th><th class="py-2.5">Action</th>
+              </tr></thead>
+              <tbody class="divide-y divide-slate-100">
+                ${db.faculty.map(f => `
+                  <tr class="hover:bg-slate-50">
+                    <td class="py-3 pr-3 font-semibold">${f.FacultyID}</td>
+                    <td class="py-3 pr-3 font-semibold text-slate-900">${f.Name}<div class="text-[10px] text-slate-500 font-normal">${f.Designation}</div></td>
+                    <td class="py-3 pr-3">${f.Email}</td>
+                    <td class="py-3 pr-3">${f.Role}</td>
+                    <td class="py-3 pr-3">${statusBadge(f.AccountStatus)}</td>
+                    <td class="py-3">
+                      <button onclick="toggleFacultyStatus('${f.FacultyID}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold ${f.AccountStatus === "Active" ? "bg-rose-50 text-rose-700 hover:bg-rose-100" : "bg-emerald-50 text-emerald-700 hover:bg-emerald-100"}">
+                        ${f.AccountStatus === "Active" ? "Deactivate" : "Activate"}
+                      </button>
+                    </td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+​
+    function openAddFacultyModal() {
+      const classOptions = db.classes.map(c => `<option value="${c.ClassID}">${c.ClassName}</option>`).join("");
+      openModal("Add New Faculty", `
+        <form onsubmit="submitNewFaculty(event)" class="space-y-3 text-xs">
+          <div><label class="block font-semibold mb-1">Full Name</label><input id="fac-name" required placeholder="e.g. Dr. Anitha M" class="w-full px-3 py-2 border rounded-lg" /></div>
+          <div><label class="block font-semibold mb-1">Email ID</label><input id="fac-email" type="email" required placeholder="anitha@college.edu" class="w-full px-3 py-2 border rounded-lg" /></div>
+          <div><label class="block font-semibold mb-1">Designation</label><input id="fac-desig" required value="Assistant Professor" class="w-full px-3 py-2 border rounded-lg" /></div>
+          <div><label class="block font-semibold mb-1">Temporary Password</label><input id="fac-pw" type="password" required value="faculty123" class="w-full px-3 py-2 border rounded-lg" /></div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block font-semibold mb-1">Role</label><select id="fac-role" class="w-full px-3 py-2 border rounded-lg"><option>Class Incharge</option><option>Faculty</option></select></div>
+            <div><label class="block font-semibold mb-1">Assign Class</label><select id="fac-class" class="w-full px-3 py-2 border rounded-lg"><option value="">None</option>${classOptions}</select></div>
+          </div>
+          <button type="submit" class="w-full py-2.5 bg-[#0f2942] text-white font-semibold rounded-xl">Add Faculty Member</button>
+        </form>
+      `);
+    }
+​
+    async function submitNewFaculty(e) {
+      e.preventDefault();
+      const data = {
+        Name: document.getElementById("fac-name").value.trim(),
+        Email: document.getElementById("fac-email").value.trim(),
+        Designation: document.getElementById("fac-desig").value.trim(),
+        Password: document.getElementById("fac-pw").value.trim(),
+        Role: document.getElementById("fac-role").value,
+        AssignedClasses: document.getElementById("fac-class").value
+      };
+      const res = await callAPI({ action: "addFaculty", data });
+      const facultyId = (res && res.facultyId) || ("FAC" + String(db.faculty.length + 1).padStart(3, "0"));
+      db.faculty.push({ FacultyID: facultyId, ...data, AccountStatus: "Active" });
+      if (data.AssignedClasses && data.Role === "Class Incharge") {
+        const cls = db.classes.find(c => c.ClassID === data.AssignedClasses);
+        if (cls) cls.ClassInchargeEmail = data.Email;
+      }
+      closeModal();
+      navigateTo("faculty");
+      showToast("Faculty member added successfully!");
+    }
+​
+    async function toggleFacultyStatus(facultyId) {
+      await callAPI({ action: "toggleFacultyStatus", facultyId });
+      const fac = db.faculty.find(f => f.FacultyID === facultyId);
+      if (fac) {
+        fac.AccountStatus = fac.AccountStatus === "Active" ? "Inactive" : "Active";
+        navigateTo("faculty");
+        showToast(`Faculty marked as ${fac.AccountStatus}.`, "info");
+      }
+    }
+​
+    function renderStudents() {
+      return `
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h2 class="text-sm font-bold text-slate-900">Student Records</h2>
+            <div class="flex gap-2">
+              <label class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold cursor-pointer">
+                <i class="fa-solid fa-file-csv mr-1"></i> Import CSV
+                <input type="file" accept=".csv" onchange="handleCSVImport(event)" class="hidden" />
+              </label>
+              <button onclick="openAddStudentModal()" class="px-3.5 py-2 bg-[#0f2942] text-white rounded-xl text-xs font-semibold hover:bg-[#183b5d]">+ Add Student</button>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-500 mb-3">CSV Format: <code>RegisterNumber,StudentName,DateOfBirth(DDMMYYYY),ClassID,ClassName</code></p>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead><tr class="border-b border-slate-200 text-slate-500 uppercase">
+                <th class="py-2.5 pr-3">Reg No</th><th class="py-2.5 pr-3">Name</th><th class="py-2.5 pr-3">Class</th><th class="py-2.5 pr-3">DOB (Password)</th><th class="py-2.5">Status</th>
+              </tr></thead>
+              <tbody class="divide-y divide-slate-100">
+                ${db.students.map(s => `
+                  <tr class="hover:bg-slate-50">
+                    <td class="py-3 pr-3 font-semibold">${s.RegisterNumber}</td>
+                    <td class="py-3 pr-3 font-semibold text-slate-900">${s.StudentName}</td>
+                    <td class="py-3 pr-3">${s.ClassName}</td>
+                    <td class="py-3 pr-3 font-mono text-slate-500">${s.DateOfBirth}</td>
+                    <td class="py-3">${statusBadge(s.AccountStatus)}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+​
+    function openAddStudentModal() {
+      const classOptions = db.classes.map(c => `<option value="${c.ClassID}">${c.ClassName}</option>`).join("");
+      openModal("Add New Student", `
+        <form onsubmit="submitNewStudent(event)" class="space-y-3 text-xs">
+          <div><label class="block font-semibold mb-1">Register Number</label><input id="stu-reg" required placeholder="e.g. 261235" class="w-full px-3 py-2 border rounded-lg" /></div>
+          <div><label class="block font-semibold mb-1">Student Name</label><input id="stu-name" required placeholder="e.g. Arun K" class="w-full px-3 py-2 border rounded-lg" /></div>
+          <div><label class="block font-semibold mb-1">Date of Birth (DDMMYYYY)</label><input id="stu-dob" required placeholder="e.g. 20052007" class="w-full px-3 py-2 border rounded-lg" /></div>
+          <div><label class="block font-semibold mb-1">Class</label><select id="stu-class" class="w-full px-3 py-2 border rounded-lg">${classOptions}</select></div>
+          <button type="submit" class="w-full py-2.5 bg-[#0f2942] text-white font-semibold rounded-xl">Save Student</button>
+        </form>
+      `);
+    }
+​
+    async function submitNewStudent(e) {
+      e.preventDefault();
+      const classId = document.getElementById("stu-class").value;
+      const cls = db.classes.find(c => c.ClassID === classId) || db.classes[0];
+      const data = {
+        RegisterNumber: document.getElementById("stu-reg").value.trim(),
+        StudentName: document.getElementById("stu-name").value.trim(),
+        DateOfBirth: document.getElementById("stu-dob").value.trim(),
+        ClassID: cls.ClassID,
+        ClassName: cls.ClassName,
+        Department: cls.Department || "Commerce",
+        Programme: cls.Programme || "B.Com",
+        Year: cls.Year || "II",
+        Section: cls.Section || "A"
+      };
+      await callAPI({ action: "addStudent", data });
+      db.students.push({ ...data, AccountStatus: "Active" });
+      closeModal();
+      navigateTo("students");
+      showToast("Student added successfully!");
+    }
+​
+    async function handleCSVImport(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const text = await file.text();
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const startIdx = lines[0].toLowerCase().includes("reg") ? 1 : 0;
+      const imported = [];
+      for (let i = startIdx; i < lines.length; i++) {
+        const cols = lines[i].split(",").map(c => c.trim().replace(/^"|"$/g, ""));
+        if (cols.length >= 3) {
+          const cls = db.classes.find(c => c.ClassID === cols[3]) || db.classes[0];
+          imported.push({
+            RegisterNumber: cols[0],
+            StudentName: cols[1],
+            DateOfBirth: cols[2],
+            ClassID: cols[3] || (cls && cls.ClassID) || "CLS001",
+            ClassName: cols[4] || (cls && cls.ClassName) || "II B.Com - A",
+            Department: "Commerce",
+            Programme: "B.Com",
+            Year: (cls && cls.Year) || "II",
+            Section: (cls && cls.Section) || "A",
+            AccountStatus: "Active"
+          });
+        }
+      }
+      if (!imported.length) {
+        showToast("No valid student rows found in CSV.", "error");
+        return;
+      }
+      await callAPI({ action: "bulkAddStudents", students: imported });
+      db.students.push(...imported);
+      navigateTo("students");
+      showToast(`Imported ${imported.length} students!`);
+    }
+​
+    function renderAdminSettings() {
+      return `
+        <div class="max-w-lg bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+          <h2 class="text-base font-bold text-slate-900 mb-1">Change Admin Login Credentials</h2>
+          <p class="text-xs text-slate-500 mb-5">Update your Admin email and password. Passwords are saved securely as salted SHA-256 hashes in Google Sheets.</p>
+          <form onsubmit="submitAdminCredentials(event)" class="space-y-4 text-xs">
+            <div>
+              <label class="block font-semibold mb-1">Current Admin Email</label>
+              <input value="${currentUser.Email}" disabled class="w-full px-3 py-2 bg-slate-100 border rounded-lg text-slate-600" />
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">New Admin Email ID</label>
+              <input id="adm-new-email" type="email" required value="${currentUser.Email}" class="w-full px-3 py-2 border rounded-lg" />
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">New Password</label>
+              <input id="adm-new-pw" type="password" required minlength="6" placeholder="Enter new strong password (min 6 chars)" class="w-full px-3 py-2 border rounded-lg" />
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">Confirm New Password</label>
+              <input id="adm-confirm-pw" type="password" required minlength="6" placeholder="Re-enter new password" class="w-full px-3 py-2 border rounded-lg" />
+            </div>
+            <button type="submit" class="w-full py-2.5 bg-[#0f2942] hover:bg-[#183b5d] text-white font-semibold rounded-xl text-sm">
+              Save New Credentials
+            </button>
+          </form>
+        </div>
+      `;
+    }
+​
+    async function submitAdminCredentials(e) {
+      e.preventDefault();
+      const newEmail = document.getElementById("adm-new-email").value.trim();
+      const newPassword = document.getElementById("adm-new-pw").value;
+      const confirmPassword = document.getElementById("adm-confirm-pw").value;
+​
+      if (newPassword !== confirmPassword) {
+        showToast("Passwords do not match.", "error");
+        return;
+      }
+​
+      const res = await callAPI({
+        action: "updateAdminCredentials",
+        currentEmail: currentUser.Email,
+        newEmail,
+        newPassword
+      });
+​
+      if (res && res.success) {
+        currentUser.Email = newEmail;
+        showToast("Admin credentials updated in Google Sheets!");
+      } else {
+        showToast("Updated locally. Redeploy Code.gs to sync live to Google Sheets.", "info");
+      }
+      document.getElementById("adm-new-pw").value = "";
+      document.getElementById("adm-confirm-pw").value = "";
+    }
+​
+    function renderLeaves() {
+      let rows = db.leaves;
+      if (currentUser.role === "faculty") {
+        const myClasses = db.classes.filter(c => c.ClassInchargeEmail.toLowerCase() === currentUser.Email.toLowerCase()).map(c => c.ClassID);
+        rows = db.leaves.filter(l => myClasses.includes(l.ClassID));
+      }
+      return `
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-sm font-bold text-slate-900">Leave Applications</h2>
+            <button onclick="exportCSV()" class="px-3 py-1.5 bg-emerald-600 text-white rounded-lg text-xs font-semibold hover:bg-emerald-700"><i class="fa-solid fa-file-csv mr-1"></i> Export CSV</button>
+          </div>
+          ${buildLeaveTable(rows, currentUser.role === "faculty")}
+        </div>
+      `;
+    }
+​
+    function renderApprovals() {
+      const myClasses = db.classes.filter(c => c.ClassInchargeEmail.toLowerCase() === currentUser.Email.toLowerCase()).map(c => c.ClassID);
+      const pending = db.leaves.filter(l => myClasses.includes(l.ClassID) && l.Status === "Pending");
+      return `
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+          <h2 class="text-sm font-bold text-slate-900 mb-4">Pending Approvals (${pending.length})</h2>
+          ${buildLeaveTable(pending, true)}
+        </div>
+      `;
+    }
+​
+    function openRejectModal(appId) {
+      openModal("Reject Leave Application", `
+        <form onsubmit="submitReject(event, '${appId}')" class="space-y-3 text-xs">
+          <div><label class="block font-semibold mb-1">Reason / Remarks (Required)</label>
+          <textarea id="reject-remarks" required rows="3" placeholder="Enter reason for rejection..." class="w-full px-3 py-2 border rounded-lg"></textarea></div>
+          <button type="submit" class="w-full py-2.5 bg-rose-600 text-white font-semibold rounded-xl">Confirm Rejection</button>
+        </form>
+      `);
+    }
+​
+    function submitReject(e, appId) {
+      e.preventDefault();
+      const remarks = document.getElementById("reject-remarks").value.trim();
+      closeModal();
+      processApproval(appId, "Rejected", remarks);
+    }
+​
+    async function processApproval(appId, newStatus, remarks = "Approved by Class Incharge") {
+      await callAPI({ action: "updateLeaveStatus", applicationId: appId, newStatus, facultyEmail: currentUser.Email, remarks });
+      const leave = db.leaves.find(l => l.ApplicationID === appId);
+      if (leave) {
+        leave.Status = newStatus;
+        leave.ApprovedBy = currentUser.Email;
+        leave.ApprovalDate = new Date().toLocaleString();
+        leave.FacultyRemarks = remarks;
+      }
+      navigateTo(activeTab);
+      showToast(`Application ${newStatus}!`);
+    }
+​
+    function renderApplyForm() {
+      return `
+        <div class="max-w-2xl bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+          <h2 class="text-base font-bold text-slate-900 mb-4">Submit Leave Application</h2>
+          <form onsubmit="submitLeaveApplication(event)" class="space-y-4 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div><label class="block font-semibold mb-1">Register Number</label><input value="${currentUser.RegisterNumber}" disabled class="w-full px-3 py-2 bg-slate-100 border rounded-lg" /></div>
+              <div><label class="block font-semibold mb-1">Class</label><input value="${currentUser.ClassName}" disabled class="w-full px-3 py-2 bg-slate-100 border rounded-lg" /></div>
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">Leave Type</label>
+              <select id="lv-type" class="w-full px-3 py-2 border rounded-lg">
+                <option>Medical Leave</option><option>Personal Leave</option><option>Family Function</option><option>Emergency Leave</option><option>Other</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div><label class="block font-semibold mb-1">From Date</label><input id="lv-from" type="date" required class="w-full px-3 py-2 border rounded-lg" /></div>
+              <div><label class="block font-semibold mb-1">To Date</label><input id="lv-to" type="date" required class="w-full px-3 py-2 border rounded-lg" /></div>
+            </div>
+            <div><label class="block font-semibold mb-1">Reason for Leave</label><textarea id="lv-reason" required rows="3" placeholder="Briefly explain the reason..." class="w-full px-3 py-2 border rounded-lg"></textarea></div>
+            <div><label class="block font-semibold mb-1">Parent / Guardian Contact (Optional)</label><input id="lv-contact" type="tel" placeholder="e.g. 9876543210" class="w-full px-3 py-2 border rounded-lg" /></div>
+            <button type="submit" class="w-full py-2.5 bg-[#0f2942] hover:bg-[#183b5d] text-white font-semibold rounded-xl text-sm">Submit Leave Application</button>
+          </form>
+        </div>
+      `;
+    }
+​
+    async function submitLeaveApplication(e) {
+      e.preventDefault();
+      const from = document.getElementById("lv-from").value;
+      const to = document.getElementById("lv-to").value;
+      const diffDays = Math.max(1, Math.round((new Date(to) - new Date(from)) / (1000 * 60 * 60 * 24)) + 1);
+      const data = {
+        RegisterNumber: currentUser.RegisterNumber,
+        StudentName: currentUser.StudentName,
+        ClassID: currentUser.ClassID,
+        ClassName: currentUser.ClassName,
+        LeaveType: document.getElementById("lv-type").value,
+        FromDate: from,
+        ToDate: to,
+        TotalDays: String(diffDays),
+        Reason: document.getElementById("lv-reason").value.trim(),
+        ParentContact: document.getElementById("lv-contact").value.trim(),
+        SubmissionDate: new Date().toISOString().split("T")[0]
+      };
+      const res = await callAPI({ action: "submitLeave", data });
+      const appId = (res && res.applicationId) || ("LV" + (1001 + db.leaves.length));
+      db.leaves.unshift({ ApplicationID: appId, ...data, Status: "Pending", ApprovedBy: "", ApprovalDate: "", FacultyRemarks: "" });
+      navigateTo("myleaves");
+      showToast("Leave application submitted!");
+    }
+​
+    function renderMyLeaves() {
+      const myRows = db.leaves.filter(l => l.RegisterNumber === currentUser.RegisterNumber);
+      return `
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+          <h2 class="text-sm font-bold text-slate-900 mb-4">My Leave Applications</h2>
+          ${buildLeaveTable(myRows, false)}
+        </div>
+      `;
+    }
+​
+    function exportCSV() {
+      const headers = ["ApplicationID", "RegisterNumber", "StudentName", "ClassName", "LeaveType", "FromDate", "ToDate", "TotalDays", "Status", "FacultyRemarks"];
+      const csv = [headers.join(","), ...db.leaves.map(l => headers.map(h => `"${(l[h] || "").replace(/"/g, '""')}"`).join(","))].join("\n");
+      const blob = new Blob([csv], { type: "text/csv" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "KASC_Commerce_Leave_Report.csv";
+      a.click();
+    }
+  </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Leave Portal — Dept. of Commerce | Kongu Arts and Science College</title>
+  <meta name="theme-color" content="#0f2942" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.json" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -159,33 +1152,8 @@
     let deferredInstallPrompt = null;
     (function initPWA() {
       try {
-        const manifest = {
-          name: "Leave Portal — Dept. of Commerce, KASC",
-          short_name: "KASC Leave",
-          start_url: ".",
-          display: "standalone",
-          background_color: "#0f2942",
-          theme_color: "#0f2942",
-          description: "College Students Leave Application Portal — Kongu Arts and Science College (Autonomous), Erode"
-        };
-        const blob = new Blob([JSON.stringify(manifest)], { type: "application/json" });
-        const link = document.getElementById("pwa-manifest-link");
-        if (link) link.href = URL.createObjectURL(blob);
-
         if ("serviceWorker" in navigator) {
-          const swCode = `
-            const CACHE = 'kasc-leave-portal-v1';
-            self.addEventListener('install', e => {
-              e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./'])));
-              self.skipWaiting();
-            });
-            self.addEventListener('fetch', e => {
-              if (e.request.method !== 'GET') return;
-              e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
-            });
-          `;
-          const swBlob = new Blob([swCode], { type: "application/javascript" });
-          navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+          navigator.serviceWorker.register("./sw.js").catch(() => {});
         }
       } catch (err) {
         console.warn("PWA init skipped:", err);
